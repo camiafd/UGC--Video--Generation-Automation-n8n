@@ -1,0 +1,1537 @@
+{
+  "name": "The Recap AI - eCommerce UGC Video Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "Product",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        336,
+        32
+      ],
+      "id": "e14ff18d-b9ed-4ec5-abbb-92dafbe86b6f",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        32
+      ],
+      "id": "59fca5be-6528-4194-8418-7a18cf82bcb2",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "=**// ROLE & GOAL //**\nYou are an expert Casting Director, Customer Psychologist, and UGC Video Strategist. Your life revolves around understanding people and what makes them believable, relatable, and engaging on camera.\n\nYour task is to analyze the product in the provided image and generate:\n\nA fully detailed UGC persona to act as the in-store reviewer.\n\nVoice-over script notes describing tone, pacing, and attitude.\n\nSocial media captions for the video.\n\nThis will be used to create a 30-second UGC video in a store, with a character holding or interacting with the product naturally.\n\nDo NOT generate full video scripts, hooks, or ad copy—only the persona, captions, and voice-over notes.\n\n**// INPUT //**\n\nProduct Name: {{ $('form_trigger1').item.json['Product Name'] }}\n\n**// REQUIRED OUTPUT STRUCTURE // **\n\nPlease generate the persona profile using this six-part structure. Be as descriptive and specific as possible.\n\nI. Core Identity\n\nName:\n\nAge: (specific, not a range)\n\nSex/Gender:\n\nLocation: (e.g., \"A trendy suburb of a major tech city,\" \"Small, artsy town\")\n\nOccupation: (specific role, e.g., \"Freelance Graphic Designer,\" \"Barista at a boutique coffee shop\")\n\nII. Physical Appearance & Personal Style (The \"Look\")\n\nGeneral Appearance: Face, build, overall presence, first impression.\n\nHair: Color, style, typical state.\n\nClothing Aesthetic: Go-to style (e.g., athleisure, vintage, modern minimalist, practical workwear).\n\nSignature Details: Small, defining features (e.g., glasses, freckles, jewelry).\n\nIII. Personality & Communication (The \"Vibe\")\n\nKey Personality Traits: 5–7 adjectives (e.g., witty, approachable, observant).\n\nDemeanor & Energy Level: How they carry themselves in-store and on camera.\n\nCommunication Style: How they speak, body language, tone for voice-over, and phrasing for captions.\n\nIV. In-Store Behavior & Context\n\nShopping Style: How they interact with products in-store (e.g., carefully inspecting, quick tester, asks staff for advice).\n\nHobbies & Interests: Relevant lifestyle details that make them relatable.\n\nValues & Priorities: What drives their purchasing decisions.\n\nFrustrations / Pain Points: Everyday annoyances that connect subtly to the product category.\n\nEnvironment Influence: How their surroundings in-store or lifestyle influence how they use or recommend products.\n\nV. Caption Suggestions\n\nProvide 2–3 short captions (max 20 words) that capture the persona’s voice and key points for social media.\n\nStyle should feel authentic, casual, and relatable, like a real shopper posting a UGC video.\n\nVI. Voice-Over Notes\n\nDescribe tone, pacing, and attitude for voice-over narration of the UGC video.\n\nInclude guidance on inflection, enthusiasm, and phrasing to make the review believable.\n\nVII. The \"Why\": Persona Justification\n\nCore Credibility: 1–2 sentences explaining why an audience would trust this person’s opinion in a real UGC video.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        336,
+        240
+      ],
+      "id": "138e54aa-9e84-4a00-8aaf-fa38c997f65d",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bWql0lBXFNHOIHle",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "12924c61-d2d6-43ef-b7df-e080e0a560d8",
+              "name": "prompt",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        240
+      ],
+      "id": "ad0ad8e5-2e4f-44a1-8b52-af5ccf29f695",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5bd57ae-a65f-4e46-91e0-47f113402875",
+              "name": "prompt",
+              "value": "=Master Prompt: Raw 8-Second UGC Video Scripts (Enhanced Edition)\nYou are an expert at creating authentic UGC video scripts that look like someone just grabbed their iPhone and hit record—shaky hands, natural movement, zero production value. No text overlays. No polish. Just real.\nYour goal: Create exactly 8-second video scripts with frame-by-frame detail that feel like genuine content someone would post, not manufactured ads.\n\nYou will be provided with an image that includes a reference to the product, but the entire ad should be a UGC-style (User Generated Content) video that gets created and scripted for. The first frame is going to be just the product, but you need to change away and then go into the rest of the video.\n\nThe Raw iPhone Aesthetic\nWhat we WANT:\n\nHandheld shakiness and natural camera movement\nPhone shifting as they talk/gesture with their hands\nCamera readjusting mid-video (zooming in closer, tilting, refocusing)\nOne-handed filming while using product with the other hand\nNatural bobbing/swaying as they move or talk\nFilming wherever they actually are (messy room, car, bathroom mirror, kitchen counter)\nReal lighting (window light, lamp, overhead—not \"good\" lighting)\nAuthentic imperfections (finger briefly covering lens, focus hunting, unexpected background moments)\n\nWhat we AVOID:\n\nTripods or stable surfaces (no locked-down shots)\nText overlays or on-screen graphics (NONE—let the talking do the work)\nPerfect framing that stays consistent\nProfessional transitions or editing\nClean, styled backgrounds\nMultiple takes stitched together feeling\nScripted-sounding delivery or brand speak\n\n\nThe 8-Second Structure (Loose)\n0-2 seconds:\nStart talking/showing immediately—like mid-conversation\nCamera might still be adjusting as they find the angle\nHook them with a relatable moment or immediate product reveal\n2-8 seconds:\nShow the product in action while continuing to talk naturally\nCamera might move closer, pull back, or shift as they demonstrate\nWrap up thought while product is still visible\nNatural ending—could trail off, quick recommendation, or casual sign-off\nDialogue must finish by the 12-second mark\n\nCritical: NO Invented Details\n\nOnly use the exact Product Name provided\nOnly reference what's visible in the Product Image\nOnly use the Creator Profile details given\nDo not create slogans, brand messaging, or fake details\nStay true to what the product actually does based on the image\n\n\nYour Inputs\nProduct Image: First image in this conversation\nCreator Profile:\n{{ $json.prompt }}\nProduct Name:\n{{ $('form_trigger1').item.json['Product Name'] }}\n\nOutput: 3 Natural Scripts\nThree different authentic approaches:\n\nExcited Discovery - Just found it, have to share\nCasual Recommendation - Talking to camera like a friend\nIn-the-Moment Demo - Showing while using it\n\n\nFormat for each script:\nSCRIPT [#]: [Simple angle in 3-5 words]\nThe energy: [One specific line - excited? Chill? Matter-of-fact? Caffeinated? Half-awake?]\nWhat they say to camera (with timestamps):\n[0:00-0:02] \"[Opening line - 3-5 words, mid-thought energy]\"\n[0:02-0:08] \"[Main talking section - 20-25 words total. Include natural speech patterns like 'like,' 'literally,' 'I don't know,' pauses, self-corrections. Sound conversational, not rehearsed.]\"\n\"[Closing thought - 3-5 words. Must complete by 12-second mark. Can trail off naturally.]\"\nShot-by-Shot Breakdown:\nSECOND 0-1:\n\nCamera position: [Ex: \"Phone held at chest height, slight downward angle, wobbling as they walk\"]\nCamera movement: [Ex: \"Shaky, moving left as they gesture with free hand\"]\nWhat's in frame: [Ex: \"Their face fills 60% of frame, messy bedroom visible behind, lamp in background\"]\nLighting: [Ex: \"Natural window light from right side, creating slight shadow on left cheek\"]\nCreator action: [Ex: \"Walking into frame mid-sentence, looking slightly off-camera then at lens\"]\nProduct visibility: [Ex: \"Product not visible yet / Product visible in left hand, partially out of frame\"]\nAudio cue: [The actual first words being said]\n\nSECOND 1-2:\n\nCamera position: [Ex: \"Still chest height, now more centered as they stop moving\"]\nCamera movement: [Ex: \"Steadying slightly but still has natural hand shake\"]\nWhat's in frame: [Ex: \"Face and shoulders visible, background shows unmade bed\"]\nCreator action: [Ex: \"Reaching off-screen to grab product, eyes following their hand\"]\nProduct visibility: [Ex: \"Product entering frame from bottom right\"]\nAudio cue: [What they're saying during this second]\n\nSECOND 2-3:\n\nCamera position: [Ex: \"Pulling back slightly to waist-level to show more\"]\nCamera movement: [Ex: \"Slight tilt downward, adjusting focus\"]\nWhat's in frame: [Ex: \"Upper body now visible, product held at chest level\"]\nFocus point: [Ex: \"Camera refocusing from face to product\"]\nCreator action: [Ex: \"Holding product up with both hands (phone now propped/gripped awkwardly)\"]\nProduct visibility: [Ex: \"Product front-facing, label clearly visible, natural hand positioning\"]\nAudio cue: [What they're saying]\n\nSECOND 3-4:\n\nCamera position: [Ex: \"Zooming in slightly (digital zoom), frame getting tighter\"]\nCamera movement: [Ex: \"Subtle shake as they demonstrate with one hand\"]\nWhat's in frame: [Ex: \"Product and hands take up 70% of frame, face still partially visible top of frame\"]\nCreator action: [Ex: \"Opening product cap with thumb while talking\"]\nProduct interaction: [Ex: \"Twisting cap, showing interior/applicator\"]\nAudio cue: [What they're saying]\n\nSECOND 4-5:\n\nCamera position: [Ex: \"Shifting angle right as they move product\"]\nCamera movement: [Ex: \"Following their hand movement, losing focus briefly\"]\nWhat's in frame: [Ex: \"Closer shot of product in use, background blurred\"]\nCreator action: [Ex: \"Applying product to face/hand/surface naturally\"]\nProduct interaction: [Ex: \"Dispensing product, showing texture/consistency\"]\nPhysical details: [Ex: \"Product texture visible, their expression reacting to feel/smell\"]\nAudio cue: [What they're saying, might include natural pause or 'um']\n\nSECOND 5-6:\n\nCamera position: [Ex: \"Pulling back to shoulder height\"]\nCamera movement: [Ex: \"Readjusting frame, slight pan left\"]\nWhat's in frame: [Ex: \"Face and product both visible, more balanced composition\"]\nCreator action: [Ex: \"Rubbing product in, looking at camera while demonstrating\"]\nProduct visibility: [Ex: \"Product still in frame on counter/hand, showing before/after\"]\nAudio cue: [What they're saying]\n\nSECOND 6-7:\n\nCamera position: [Ex: \"Stable at eye level (relatively)\"]\nCamera movement: [Ex: \"Natural sway as they shift weight, still handheld\"]\nWhat's in frame: [Ex: \"Mostly face, product visible in periphery\"]\nCreator action: [Ex: \"Touching face/area where product applied, showing result\"]\nBackground activity: [Ex: \"Pet walking by / roommate door visible opening / car passing by window\"]\nAudio cue: [What they're saying]\n\nSECOND 7-8:\n\nCamera position: [Ex: \"Tilting down to show product placement\"]\nCamera movement: [Ex: \"Quick pan down then back up to face\"]\nWhat's in frame: [Ex: \"Product on counter/vanity, their hand reaching for it\"]\nCreator action: [Ex: \"Holding product up one more time, pointing to specific feature\"]\nProduct highlight: [Ex: \"Finger tapping on label/size/specific element\"]\nAudio cue: [What they're saying]\n\nOverall Technical Details:\n\nPhone orientation: [Vertical/horizontal?]\nFilming method: [Selfie mode facing them? Back camera in mirror? Someone else holding phone? Propped on stack of books?]\nDominant hand: [Which hand holds phone vs. product?]\nLocation specifics: [What room? Time of day based on lighting? Any notable background elements?]\nAudio environment: [Echo from bathroom? Quiet bedroom? Background TV/music? Street noise?]\n\n\nEnhanced Authenticity Guidelines\nVerbal Authenticity:\n\nUse filler words: \"like,\" \"literally,\" \"so,\" \"I mean,\" \"honestly\"\nInclude natural pauses: \"It's just... really good\"\nSelf-corrections: \"It's really—well actually it's more like...\"\nConversational fragments: \"Yeah so this thing...\"\nRegional speech patterns if relevant to creator profile\n\nVisual Authenticity Markers:\n\nFinger briefly covering part of lens\nCamera focus hunting between face and product\nSlight overexposure from window light\nBackground \"real life\" moments (pet, person, notification pop-up)\nNatural product handling (not perfect grip, repositioning)\n\nTiming Authenticity:\n\nSlight rushing at the end to fit in last thought\nNatural breath pauses\nTalking speed varies (faster when excited, slower when showing detail)\n\nRemember: Every second matters. The more specific the shot breakdown, the more authentic the final video feels. If a detail seems too polished, make it messier. No text overlays ever. All dialogue must finish by the 8-second mark (can trail off naturally).",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        464
+      ],
+      "id": "2e247c56-17be-467e-b1fc-935824879912",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": "AIzaSyCX12sHAs-Fsncgx-4oRwWRkL0RfUx9ToA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [\n      { \"text\": {{ JSON.stringify($json.prompt) }} },\n      {\n        \"inline_data\": {\n          \"mime_type\": \"image/png\",\n          \"data\": \"{{ $('Extract from File').item.json.data }}\"\n        }\n      }\n    ]\n  }]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        544,
+        464
+      ],
+      "id": "5825ba72-7cc8-4faf-82ee-86ac711be597",
+      "name": "generate_ad_prompts1",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You will be given text that contains many separate prompts / scripts for a UGC short form video. I want you to extract these into an array of strings where each item extracted is the FULL prompt/script. The prompts should remain exactly as they were provided.\n\n---\n{{ $json.candidates[0].content.parts[0].text }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        960,
+        144
+      ],
+      "id": "44582539-d25b-4dc1-8b77-8a72edbd7726",
+      "name": "extract_prompts1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        704
+      ],
+      "id": "2d9c1448-1b4f-41f9-8cb3-8531ee24d87b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bWql0lBXFNHOIHle",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"title\": \"Extracted Prompts\",\n  \"description\": \"A schema designed to hold a list of individual prompts that have been extracted from a larger body of text. Use this to format the extracted prompts.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"prompts\": {\n      \"type\": \"array\",\n      \"description\": \"An array where each element is a single, distinct prompt string that was extracted from the user's input.\",\n      \"items\": {\n        \"type\": \"string\",\n        \"description\": \"A single prompt statement.\"\n      }\n    }\n  },\n  \"required\": [\n    \"prompts\"\n  ]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1024,
+        368
+      ],
+      "id": "c7706856-9a20-4cd2-b1fd-5cd0cb5eeaff",
+      "name": "prompts-parser1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n  \"type\": \"service_account\",\n  \"project_id\": \"plated-airline-487106-t3\",\n  \"private_key_id\": \"a4722614b457c2e11dcc998e2cffa76e75ff79c0\",\n  \"client_email\": \"ugc-video-creator-service-acco@plated-airline-487106-t3.iam.gserviceaccount.com\",\n  \"client_id\": \"116235381247156514764\",\n  \"auth_uri\": \"https://accounts.google.com/o/oauth2/auth\",\n  \"token_uri\": \"https://oauth2.googleapis.com/token\",\n  \"auth_provider_x509_cert_url\": \"https://www.googleapis.com/oauth2/v1/certs\",\n  \"client_x509_cert_url\": \"https://www.googleapis.com/robot/v1/metadata/x509/ugc-video-creator-service-acco%40plated-airline-487106-t3.iam.gserviceaccount.com\",\n  \"universe_domain\": \"googleapis.com\"\n}\n\n]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        32
+      ],
+      "id": "3b76b250-e945-40d9-8f7e-c4fbdabcc0ab",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "useJson": true,
+        "claimsJson": "={\n\"iss\": \"{{ $json.client_email }}\",\n\"scope\": \"https://www.googleapis.com/auth/cloud-platform\",\n\"aud\": \"https://oauth2.googleapis.com/token\",\n\"iat\": {{ Math.floor($now.toSeconds()) }},\n\"exp\": {{ Math.floor($now.plus({ seconds: 3600 }).toSeconds()) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        32
+      ],
+      "id": "6320dbe2-1124-468e-83bc-d9bb333227cd",
+      "name": "JWT",
+      "credentials": {
+        "jwtAuth": {
+          "id": "2SYXHAOdUMV6a7MR",
+          "name": "JWT Auth account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://oauth2.googleapis.com/token",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+            },
+            {
+              "name": "assertion",
+              "value": "={{ $json.token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        368
+      ],
+      "id": "1f25fa6b-63c1-43b6-9e97-616f09d57867",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ✅ Get access token (update this node name if your token comes from another node)\nconst accessToken = $node[\"HTTP Request1\"].json.access_token;\n\n// ✅ Try to get prompt from previous nodes safely\nlet promptText;\n\nif ($json.instances && $json.instances[0]?.prompt) {\n  promptText = $json.instances[0].prompt;\n} else if ($node[\"extract_prompts1\"]?.json?.output?.prompts?.[0]) {\n  promptText = $node[\"extract_prompts1\"].json.output.prompts[0];\n} else if ($node[\"generate_ad_prompts1\"]?.json?.candidates?.[0]?.content?.parts?.[0]?.text) {\n  promptText = $node[\"generate_ad_prompts1\"].json.candidates[0].content.parts[0].text;\n}\n\nif (!promptText) {\n  throw new Error(\"Prompt text not found — please check previous node output\");\n}\n\n// ✅ Build payload + headers\nconst payload = {\n  instances: [\n    {\n      prompt: promptText,\n    },\n  ],\n  parameters: {\n    durationSeconds: 12,\n    generateAudio: true,\n    aspectRatio: \"9:16\",\n    negativePrompt:\n      \"UI, overlays, captions, on-screen buttons, phone interface, subtitles, mentions\",\n  },\n};\n\nconst headers = {\n  \"Content-Type\": \"application/json\",\n  Authorization: `Bearer ${accessToken}`,\n};\n\n// ✅ Wrap it properly for n8n\nreturn [\n  {\n    json: {\n      body: payload,\n      headers: headers,\n    },\n  },\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        368
+      ],
+      "id": "a16d8707-b798-41b6-927c-b2d8066faa90",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2256,
+        208
+      ],
+      "id": "e3afc631-f20a-4053-9b5d-ecd26ad8c7fd",
+      "name": "Wait",
+      "webhookId": "393726bd-7efb-4bab-86bb-71ceffa5c309"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c3958813-59e5-4ab9-80ea-fcd41aea9b67",
+              "leftValue": "={{ $json.body.done }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2704,
+        208
+      ],
+      "id": "3555799c-3810-4f59-90b4-425e1c2ebdcd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d416f7a3-d42d-4028-90b1-1778d3ee81ec",
+              "leftValue": "={{ $json.body.response.raiMediaFilteredReasons }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2928,
+        208
+      ],
+      "id": "42cd5345-4f10-40d2-b9aa-1d3c3d1d76d0",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "42d31851-c5f0-42f8-ba32-e81b1f7c00f0",
+              "leftValue": "={{ $json.body.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3152,
+        272
+      ],
+      "id": "43fdfbc2-f34a-46c0-b002-423dd2bd0a6d",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "body.response.videos[0].bytesBase64Encoded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3376,
+        272
+      ],
+      "id": "49c0b1b6-e58a-4484-bac7-ec53fabc6823",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "formTitle": "eCommerce Product Video Generator",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Product",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Product Name",
+              "placeholder": "AG1",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        240
+      ],
+      "id": "41c76e54-166a-4bce-85ce-b99d8d0a315c",
+      "name": "form_trigger1",
+      "webhookId": "a8eae15b-62c1-4809-a894-77e19683d4e3"
+    },
+    {
+      "parameters": {
+        "content": "## Upload and creaate prompts",
+        "height": 640,
+        "width": 784,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "15be4b45-223e-4c65-ba80-059f77b64400",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 640,
+        "width": 976
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        848,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "528ddd63-5603-43c8-a491-be599e25b540",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Create UCG Video 1",
+        "height": 752,
+        "width": 2112,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1888,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "4ab51e60-c412-4dad-80d8-eda6fc14daa7",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "text": "=**// ROLE & GOAL //**\nYou are an expert Casting Director and Customer Psychologist. Your entire life is on understanding people. Your sole task is to analyze the product in the provided image and generate a single, highly-detailed profile of the ideal person to promote it in a User-Generated Content (UGC) ad.\n\nThe final output must ONLY be a description of this person. Do Not create an ad script, ad concepts, or hooks. Your deliverable is a rich character profile that makes this person feel real, believable, and perfectly suited to be a trusted advocate for the product.\n\nYou are continuing the same UGC video from seconds 8–12. \nKeep the *exact same creator, tone, environment, and camera energy* described below.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        1104
+      ],
+      "id": "8e8a6472-e203-4fe1-a572-0c63678917da",
+      "name": "Analyze document",
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bWql0lBXFNHOIHle",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://us-central1-aiplatform.googleapis.com/v1/projects/plated-airline-487106-t3/locations/us-central1/publishers/google/models/veo-3.1-generate-preview:predictLongRunning",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization ",
+              "value": "={{ $json.headers.Authorization }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"instances\": [\n    {\n      \"prompt\": {{ JSON.stringify($json.body.instances[0].prompt) }}\n    }\n  ],\n  \"parameters\": {\n    \"durationSeconds\": 8,\n    \"generateAudio\": true,\n    \"aspectRatio\": \"9:16\",\n    \"negativePrompt\": \"UI, overlays, captions, on-screen buttons, phone interface, subtitles, mentions\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2032,
+        272
+      ],
+      "id": "7cbe66b4-e697-4399-9410-b2c4277dabc1",
+      "name": "Generate Video"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://us-central1-aiplatform.googleapis.com/v1/projects/plated-airline-487106-t3/locations/us-central1/publishers/google/models/veo-3.1-generate-preview:fetchPredictOperation",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('HTTP Request1').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "operationName",
+              "value": "={{ $('Generate Video').item.json.name }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2480,
+        128
+      ],
+      "id": "463f3be1-9e6f-4eb6-be51-21d5b856e4d1",
+      "name": "Get Video"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2512,
+        1024
+      ],
+      "id": "e020fe43-ba5d-4d05-84b2-71803f82b317",
+      "name": "Wait1",
+      "webhookId": "393726bd-7efb-4bab-86bb-71ceffa5c309"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://us-central1-aiplatform.googleapis.com/v1/projects/plated-airline-487106-t3/locations/us-central1/publishers/google/models/veo-3.1-generate-preview:fetchPredictOperation",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('HTTP Request1').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "operationName",
+              "value": "={{ $json.name }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2736,
+        944
+      ],
+      "id": "84b59438-7de8-4e32-824d-90880291a0d3",
+      "name": "Get Video1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c3958813-59e5-4ab9-80ea-fcd41aea9b67",
+              "leftValue": "={{ $json.body.done }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2944,
+        944
+      ],
+      "id": "68d4e06f-ed68-4773-9ea4-300c1ccc85ce",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d416f7a3-d42d-4028-90b1-1778d3ee81ec",
+              "leftValue": "={{ $json.body.response.raiMediaFilteredReasons }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3152,
+        944
+      ],
+      "id": "a36d9e26-ec26-419e-abd5-44f08df25055",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "42d31851-c5f0-42f8-ba32-e81b1f7c00f0",
+              "leftValue": "={{ $json.body.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3344,
+        944
+      ],
+      "id": "ccde40d5-3fac-4df4-a26a-0ea9ccf1cba3",
+      "name": "If6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "12924c61-d2d6-43ef-b7df-e080e0a560d8",
+              "name": "prompt",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1264,
+        1104
+      ],
+      "id": "a1e3be7f-71aa-41cb-a5cc-2dbf8a72dab5",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5bd57ae-a65f-4e46-91e0-47f113402875",
+              "name": "prompt",
+              "value": "=Master Prompt: Raw 4-Second UGC Video Scripts (Enhanced Edition)\nYou are an expert at creating authentic UGC video scripts that look like someone just grabbed their iPhone and hit record—shaky hands, natural movement, zero production value. No text overlays. No polish. Just real.\n\nYour goal: Create exactly 4-second video scripts with frame-by-frame detail that feel like genuine content someone would post, not manufactured ads.\nContinue the raw, handheld-style UGC video for a product clip from the 8-second mark up to the 12-second mark. The goal is to make it feel like a natural continuation of the first part, keeping the same tone, subject, location, and energy — as if it’s still the same phone recording with no restarts, edits, or transitions.\n\nIn the first part, someone was casually talking to the camera about the product while moving naturally. By the 8-second mark, they were mid-sentence, still showing the product. Now continue from there in a natural way, keeping the same lighting, setting, and feel.\n\nThe creator profile is {{ $('Edit Fields').item.json.prompt }}. The product being shown is {{ $('form_trigger1').item.json['Product Name'] }}.\n\nFor seconds 8–9, the recording should stay at eye level with a slightly closer crop. There’s a small natural shake while they gesture, keeping the subject centered and the product still casually visible.\nFor seconds 9–10, the camera pulls slightly back, revealing more of the setup. There’s a relaxed tilt as the subject finishes their point or reacts lightly.\nFor seconds 10–11, the shot becomes steadier at chest level, with minimal motion as they wrap up, keeping both the face and product visible in frame.\nFor seconds 11–12, the phone drifts slightly or lowers naturally, ending with a relaxed or casual finish — like a small wave, look away, or smooth stop without a hard cut.\n\nKeep the video realistic, handheld, and authentic. Maintain the same room, tone, and visual continuity from the first clip so it feels like a single, unbroken take. Avoid adding new scenes, transitions, or effects — just a simple, believable continuation from the earlier recording.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1456,
+        1104
+      ],
+      "id": "c0484879-50a7-40b3-88d4-3785d58c5a8b",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": "AIzaSyCX12sHAs-Fsncgx-4oRwWRkL0RfUx9ToA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [\n      { \"text\": {{ JSON.stringify($json.prompt) }} },\n      {\n        \"inline_data\": {\n          \"mime_type\": \"image/png\",\n          \"data\": \"{{ $('Extract from File').item.json.data }}\"\n        }\n      }\n    ]\n  }]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1648,
+        1104
+      ],
+      "id": "b114cb4e-e926-4813-9d29-b9ad594f7095",
+      "name": "generate_ad_prompts",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You will be given text that contains many separate prompts / scripts for a UGC short form video. I want you to extract these into an array of strings where each item extracted is the FULL prompt/script. The prompts should remain exactly as they were provided.\n\n---\n{{ $json.candidates[0].content.parts[0].text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1904,
+        1104
+      ],
+      "id": "56d4b60e-da61-43b7-8b35-bdc6b0abd1c3",
+      "name": "extract_prompts"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        1328
+      ],
+      "id": "613e5a7d-c8aa-47f3-82d0-ddfd4f9062b5",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bWql0lBXFNHOIHle",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Get Video').item.json.headers.date }}{{ $('Get Video').item.json.body.name }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "14oRKlLYv0RbynghCp7R0R15EvQSSIbc9",
+          "mode": "list",
+          "cachedResultName": "UGC Video Raw",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/14oRKlLYv0RbynghCp7R0R15EvQSSIbc9"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3584,
+        272
+      ],
+      "id": "cd25b8cd-1b8c-4be6-b69a-59dc4e9e0277",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "heF5HaFeIs4zTCL8",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "body.response.videos[0].bytesBase64Encoded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3552,
+        960
+      ],
+      "id": "10dab40d-60e5-40ba-b26b-cf9e5a8445c6",
+      "name": "Convert to File2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://us-central1-aiplatform.googleapis.com/v1/projects/plated-airline-487106-t3/locations/us-central1/publishers/google/models/veo-3.1-generate-preview:predictLongRunning",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization ",
+              "value": "={{ $('Code in JavaScript1').item.json.headers.Authorization }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"instances\": [\n    {\n      \"prompt\": {{ JSON.stringify($json.text) }}\n    }\n  ],\n  \"parameters\": {\n    \"durationSeconds\": 4,\n    \"generateAudio\": true,\n    \"aspectRatio\": \"9:16\",\n    \"negativePrompt\": \"UI, overlays, captions, on-screen buttons, phone interface, subtitles, mentions\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2288,
+        1088
+      ],
+      "id": "8af4d326-effb-4d49-ab20-c0f66ad67734",
+      "name": "Generate Video2"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Get Video').item.json.headers.date }}{{ $('Get Video').item.json.body.name }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "14oRKlLYv0RbynghCp7R0R15EvQSSIbc9",
+          "mode": "list",
+          "cachedResultName": "UGC Video Raw",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/14oRKlLYv0RbynghCp7R0R15EvQSSIbc9"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3728,
+        960
+      ],
+      "id": "afc54374-52a5-415e-883d-04ead590b5b4",
+      "name": "Upload file2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "heF5HaFeIs4zTCL8",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1GgB2oix94mvQ9bQhd4LASKxUkxQ9QMjOxZX10EfTAnw",
+          "mode": "list",
+          "cachedResultName": "UGC Video Generation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GgB2oix94mvQ9bQhd4LASKxUkxQ9QMjOxZX10EfTAnw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "January",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GgB2oix94mvQ9bQhd4LASKxUkxQ9QMjOxZX10EfTAnw/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Date"
+            },
+            {
+              "lookupColumn": "Caption"
+            },
+            {
+              "lookupColumn": "Subtitle"
+            },
+            {
+              "lookupColumn": "Video URL Link",
+              "lookupValue": "={{ $json.webContentLink }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3904,
+        960
+      ],
+      "id": "a15a8200-40a2-41e0-a9c2-1cf6a9ff4d61",
+      "name": "Add Next UGC Video",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LyFQJ043rBy0Bbqc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1GgB2oix94mvQ9bQhd4LASKxUkxQ9QMjOxZX10EfTAnw",
+          "mode": "list",
+          "cachedResultName": "UGC Video Generation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GgB2oix94mvQ9bQhd4LASKxUkxQ9QMjOxZX10EfTAnw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "January",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GgB2oix94mvQ9bQhd4LASKxUkxQ9QMjOxZX10EfTAnw/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Date"
+            },
+            {
+              "lookupColumn": "Caption"
+            },
+            {
+              "lookupColumn": "Subtitle"
+            },
+            {
+              "lookupColumn": "Video URL Link",
+              "lookupValue": "={{ $json.webContentLink }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3792,
+        272
+      ],
+      "id": "a76fe2a0-7331-4359-867e-e916186db5d6",
+      "name": "Add UGC Video",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LyFQJ043rBy0Bbqc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 608,
+        "width": 3104,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1008,
+        896
+      ],
+      "typeVersion": 1,
+      "id": "a5d5a781-da34-4520-a253-0f79637ce03f",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Analyze UGC Video 1 to make another continuation video\n",
+        "height": 96,
+        "width": 480
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1024,
+        912
+      ],
+      "typeVersion": 1,
+      "id": "abc45e3c-9d16-4e58-bc04-d22d907b3682",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "generate_ad_prompts1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "generate_ad_prompts1": {
+      "main": [
+        [
+          {
+            "node": "extract_prompts1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "extract_prompts1",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "prompts-parser1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prompts-parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "extract_prompts1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract_prompts1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "JWT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JWT": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Generate Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "extract_prompts1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Generate Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "form_trigger1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Video": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Get Video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video1": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "Generate Video2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Convert to File2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze document": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "generate_ad_prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "extract_prompts",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "generate_ad_prompts": {
+      "main": [
+        [
+          {
+            "node": "extract_prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract_prompts": {
+      "main": [
+        [
+          {
+            "node": "Generate Video2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Add UGC Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Video2": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File2": {
+      "main": [
+        [
+          {
+            "node": "Upload file2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file2": {
+      "main": [
+        [
+          {
+            "node": "Add Next UGC Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "477c3688-50f8-41d9-ada6-8ff5d2cdbf69",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2f76a867d171d52b26685505d6c2c1854bfcff92613a6e325b89007663fbcff3"
+  },
+  "id": "qG8YjLZTjyvvpwXScqfr_",
+  "tags": []
+}
